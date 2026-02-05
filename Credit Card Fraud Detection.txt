@@ -1,0 +1,675 @@
+?? CREDIT CARD FRAUD DETECTION - COMPLETE STEP-BY-STEP GUIDE!
+Let's build your second portfolio project RIGHT NOW!
+
+?? STEP 1: GET THE DATASET (5 MINUTES)
+Option A: Kaggle Download ? RECOMMENDED
+What to do:
+
+Go to Kaggle:
+
+Open browser
+Go to: https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+
+
+Create Kaggle Account (if you don't have):
+
+Click "Register"
+Sign up with Gmail
+Verify email
+
+
+Download Dataset:
+
+Click blue "Download" button (top right)
+File downloads: creditcard.csv (144 MB)
+Save to: D:\creditcard.csv
+
+
+
+What you get:
+
+284,807 transactions
+492 frauds (0.172%)
+30 features + 1 target (Class)
+
+? Dataset downloaded!
+
+Option B: Direct Download Link
+If Kaggle doesn't work:
+Alternative source:
+https://storage.googleapis.com/download.tensorflow.org/data/creditcard.csv
+Or I can provide you a smaller sample dataset to start!
+
+?? STEP 2: UNDERSTAND THE DATA (10 MINUTES)
+Dataset Structure:
+creditcard.csv
+--------------
+Rows: 284,807 transactions
+Columns: 31
+
+Columns:
+1. Time     - Seconds since first transaction
+2. V1       - PCA feature 1 (anonymized)
+3. V2       - PCA feature 2
+... 
+28. V28     - PCA feature 28
+29. Amount  - Transaction amount
+30. Class   - Target (0 = Normal, 1 = Fraud)
+Important Notes:
+
+?? Features V1-V28 are anonymized (PCA transformed for privacy)
+? Time and Amount are NOT anonymized
+? Class: 0 = Legitimate, 1 = Fraud
+?? Highly imbalanced: 99.83% normal, 0.17% fraud
+
+
+?? STEP 3: PROJECT PLAN (YOUR ROADMAP)
+Week 1: Build Core System
+Day 1-2: Data Exploration
+
+Load and explore data
+Visualize fraud vs normal
+Statistical analysis
+Identify patterns
+
+Day 3-4: Data Preprocessing
+
+Handle time feature
+Scale Amount feature
+Train-test split
+Handle imbalanced data
+
+Day 5-7: Build ML Models
+
+Logistic Regression (baseline)
+Random Forest
+XGBoost
+Compare performance
+
+Week 2: Advanced Features
+Day 8-9: Advanced Techniques
+
+SMOTE (handle imbalance)
+Feature engineering
+Hyperparameter tuning
+Ensemble models
+
+Day 10-11: Evaluation & Dashboard
+
+Confusion matrix
+ROC-AUC curves
+Create visualizations
+Build interactive dashboard
+
+Day 12-14: Documentation
+
+Write README
+Create presentation
+Upload to GitHub
+Prepare for interviews
+
+
+?? STEP 4: COMPLETE CODE - JUPYTER NOTEBOOK
+Create New Project:
+
+Open Jupyter Notebook
+Navigate to Desktop
+Create folder: Credit_Card_Fraud_Detection
+Upload creditcard.csv to this folder
+Create new notebook: Fraud_Detection_Complete.ipynb
+
+
+?? CELL 1: SETUP & LOAD DATA
+python# ============================================================================
+# CREDIT CARD FRAUD DETECTION
+# Author: Aakash Sethuraman
+# Dataset: 284,807 Credit Card Transactions
+# Goal: Detect fraudulent transactions with high accuracy
+# ============================================================================
+
+print("""
++----------------------------------------------------------------------+
+¦              CREDIT CARD FRAUD DETECTION SYSTEM                      ¦
+¦                   By: Aakash Sethuraman                             ¦
+¦              Dataset: 284,807 Transactions                          ¦
++----------------------------------------------------------------------+
+""")
+
+# Install required libraries
+import sys
+!{sys.executable} -m pip install pandas numpy matplotlib seaborn scikit-learn imbalanced-learn xgboost -q
+
+print("? Libraries installed!\n")
+
+# Import libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import warnings
+warnings.filterwarnings('ignore')
+
+# Machine Learning
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    classification_report, confusion_matrix, accuracy_score,
+    precision_score, recall_score, f1_score, roc_auc_score, roc_curve
+)
+import xgboost as xgb
+from imblearn.over_sampling import SMOTE
+from imblearn.under_sampling import RandomUnderSampler
+
+# Visualization settings
+%matplotlib inline
+sns.set_style('whitegrid')
+plt.rcParams['figure.figsize'] = (12, 6)
+
+print("? All libraries imported!")
+
+# ============================================================================
+# LOAD DATASET
+# ============================================================================
+
+print("\n" + "="*70)
+print("?? LOADING CREDIT CARD FRAUD DATASET")
+print("="*70)
+
+# Load data
+df = pd.read_csv('creditcard.csv')
+
+print(f"\n? Dataset loaded successfully!")
+print(f"   ?? Total Transactions: {len(df):,}")
+print(f"   ?? Total Features: {df.shape[1]-1}")
+print(f"   ?? Dataset Size: {df.memory_usage(deep=True).sum() / 1024**2:.2f} MB")
+
+# Display first rows
+print("\n?? First 5 Transactions:")
+df.head()
+Press Shift + Enter to run!
+
+?? CELL 2: DATA EXPLORATION
+python# ============================================================================
+# DATA EXPLORATION
+# ============================================================================
+
+print("="*70)
+print("?? DATA EXPLORATION")
+print("="*70)
+
+# Dataset info
+print("\n?? Dataset Information:")
+print(f"   • Shape: {df.shape}")
+print(f"   • Columns: {df.shape[1]}")
+print(f"   • Rows: {df.shape[0]:,}")
+
+# Check data types
+print("\n?? Data Types:")
+print(df.dtypes.value_counts())
+
+# Check missing values
+print("\n?? Missing Values:")
+missing = df.isnull().sum()
+if missing.sum() == 0:
+    print("   ? No missing values found!")
+else:
+    print(missing[missing > 0])
+
+# Check duplicates
+duplicates = df.duplicated().sum()
+print(f"\n?? Duplicate Rows: {duplicates:,}")
+
+# Basic statistics
+print("\n?? Statistical Summary:")
+df.describe()
+
+?? CELL 3: FRAUD VS NORMAL ANALYSIS
+python# ============================================================================
+# FRAUD VS NORMAL TRANSACTION ANALYSIS
+# ============================================================================
+
+print("="*70)
+print("?? FRAUD VS NORMAL TRANSACTION ANALYSIS")
+print("="*70)
+
+# Class distribution
+fraud_count = (df['Class'] == 1).sum()
+normal_count = (df['Class'] == 0).sum()
+fraud_percentage = fraud_count / len(df) * 100
+
+print(f"\n?? Transaction Distribution:")
+print(f"   • Normal Transactions:     {normal_count:,} ({100-fraud_percentage:.2f}%)")
+print(f"   • Fraudulent Transactions: {fraud_count:,} ({fraud_percentage:.3f}%)")
+print(f"   • Fraud Ratio: 1 fraud per {int(normal_count/fraud_count)} transactions")
+
+print(f"\n?? CLASS IMBALANCE DETECTED!")
+print(f"   Dataset is highly imbalanced: {normal_count/fraud_count:.0f}:1 ratio")
+
+# Amount statistics
+print(f"\n?? TRANSACTION AMOUNT ANALYSIS:")
+print(f"\nNormal Transactions:")
+print(f"   • Average: ${df[df['Class']==0]['Amount'].mean():.2f}")
+print(f"   • Median:  ${df[df['Class']==0]['Amount'].median():.2f}")
+print(f"   • Max:     ${df[df['Class']==0]['Amount'].max():.2f}")
+
+print(f"\nFraudulent Transactions:")
+print(f"   • Average: ${df[df['Class']==1]['Amount'].mean():.2f}")
+print(f"   • Median:  ${df[df['Class']==1]['Amount'].median():.2f}")
+print(f"   • Max:     ${df[df['Class']==1]['Amount'].max():.2f}")
+
+# Time analysis
+print(f"\n? TIME ANALYSIS:")
+print(f"   • Dataset covers: {df['Time'].max()/3600:.1f} hours")
+print(f"   • Time range: 0 to {df['Time'].max():,.0f} seconds")
+
+?? CELL 4: VISUALIZATIONS - FRAUD ANALYSIS
+python# ============================================================================
+# VISUALIZATION 1: FRAUD OVERVIEW
+# ============================================================================
+
+print("?? Creating fraud analysis visualizations...\n")
+
+fig, axes = plt.subplots(2, 3, figsize=(18, 10))
+fig.suptitle('CREDIT CARD FRAUD DETECTION - EXPLORATORY ANALYSIS', 
+             fontsize=16, fontweight='bold', y=0.995)
+
+# 1. Class Distribution
+ax1 = axes[0, 0]
+class_counts = df['Class'].value_counts()
+colors = ['#27ae60', '#e74c3c']
+wedges, texts, autotexts = ax1.pie(class_counts, 
+                                     labels=['Normal', 'Fraud'],
+                                     autopct='%1.2f%%',
+                                     colors=colors,
+                                     startangle=90,
+                                     explode=(0, 0.1))
+for autotext in autotexts:
+    autotext.set_color('white')
+    autotext.set_fontweight('bold')
+    autotext.set_fontsize(11)
+ax1.set_title(f'Class Distribution\n(Fraud: {fraud_count:,} / {fraud_percentage:.3f}%)', 
+              fontsize=12, fontweight='bold')
+
+# 2. Transaction Amount Distribution
+ax2 = axes[0, 1]
+ax2.hist(df[df['Class']==0]['Amount'], bins=50, alpha=0.7, 
+         label='Normal', color='#27ae60', edgecolor='black')
+ax2.hist(df[df['Class']==1]['Amount'], bins=50, alpha=0.7, 
+         label='Fraud', color='#e74c3c', edgecolor='black')
+ax2.set_xlabel('Amount ($)', fontsize=10)
+ax2.set_ylabel('Frequency', fontsize=10)
+ax2.set_title('Transaction Amount Distribution', fontsize=12, fontweight='bold')
+ax2.legend()
+ax2.set_xlim(0, 500)  # Focus on main range
+ax2.grid(True, alpha=0.3)
+
+# 3. Amount Box Plot Comparison
+ax3 = axes[0, 2]
+data_to_plot = [df[df['Class']==0]['Amount'], df[df['Class']==1]['Amount']]
+bp = ax3.boxplot(data_to_plot, labels=['Normal', 'Fraud'], patch_artist=True)
+for patch, color in zip(bp['boxes'], colors):
+    patch.set_facecolor(color)
+    patch.set_alpha(0.7)
+ax3.set_ylabel('Amount ($)', fontsize=10)
+ax3.set_title('Amount Distribution by Class', fontsize=12, fontweight='bold')
+ax3.grid(True, alpha=0.3, axis='y')
+ax3.set_ylim(0, 500)
+
+# 4. Time Distribution
+ax4 = axes[1, 0]
+ax4.scatter(df[df['Class']==0]['Time'], df[df['Class']==0]['Amount'], 
+            alpha=0.3, s=1, label='Normal', color='#27ae60')
+ax4.scatter(df[df['Class']==1]['Time'], df[df['Class']==1]['Amount'], 
+            alpha=0.8, s=10, label='Fraud', color='#e74c3c', marker='x')
+ax4.set_xlabel('Time (seconds)', fontsize=10)
+ax4.set_ylabel('Amount ($)', fontsize=10)
+ax4.set_title('Transactions Over Time', fontsize=12, fontweight='bold')
+ax4.legend()
+ax4.grid(True, alpha=0.3)
+ax4.set_ylim(0, 500)
+
+# 5. Fraud by Hour
+ax5 = axes[1, 1]
+df_fraud = df[df['Class']==1].copy()
+df_fraud['Hour'] = (df_fraud['Time'] / 3600) % 24
+hour_fraud = df_fraud.groupby(df_fraud['Hour'].astype(int)).size()
+ax5.bar(hour_fraud.index, hour_fraud.values, color='#e74c3c', edgecolor='black')
+ax5.set_xlabel('Hour of Day', fontsize=10)
+ax5.set_ylabel('Number of Frauds', fontsize=10)
+ax5.set_title('Fraud Distribution by Hour', fontsize=12, fontweight='bold')
+ax5.grid(True, alpha=0.3, axis='y')
+
+# 6. Amount Range Analysis
+ax6 = axes[1, 2]
+amount_ranges = ['$0-50', '$50-100', '$100-200', '$200-500', '$500+']
+normal_ranges = [
+    len(df[(df['Class']==0) & (df['Amount']<=50)]),
+    len(df[(df['Class']==0) & (df['Amount']>50) & (df['Amount']<=100)]),
+    len(df[(df['Class']==0) & (df['Amount']>100) & (df['Amount']<=200)]),
+    len(df[(df['Class']==0) & (df['Amount']>200) & (df['Amount']<=500)]),
+    len(df[(df['Class']==0) & (df['Amount']>500)])
+]
+fraud_ranges = [
+    len(df[(df['Class']==1) & (df['Amount']<=50)]),
+    len(df[(df['Class']==1) & (df['Amount']>50) & (df['Amount']<=100)]),
+    len(df[(df['Class']==1) & (df['Amount']>100) & (df['Amount']<=200)]),
+    len(df[(df['Class']==1) & (df['Amount']>200) & (df['Amount']<=500)]),
+    len(df[(df['Class']==1) & (df['Amount']>500)])
+]
+
+x = np.arange(len(amount_ranges))
+width = 0.35
+ax6.bar(x - width/2, normal_ranges, width, label='Normal', color='#27ae60', edgecolor='black')
+ax6.bar(x + width/2, fraud_ranges, width, label='Fraud', color='#e74c3c', edgecolor='black')
+ax6.set_xlabel('Amount Range', fontsize=10)
+ax6.set_ylabel('Count', fontsize=10)
+ax6.set_title('Transaction Count by Amount Range', fontsize=12, fontweight='bold')
+ax6.set_xticks(x)
+ax6.set_xticklabels(amount_ranges, rotation=45, ha='right', fontsize=9)
+ax6.legend()
+ax6.grid(True, alpha=0.3, axis='y')
+
+plt.tight_layout()
+plt.show()
+
+print("? Visualization 1: Fraud Analysis Dashboard created!")
+
+?? CELL 5: DATA PREPROCESSING
+python# ============================================================================
+# DATA PREPROCESSING
+# ============================================================================
+
+print("="*70)
+print("?? DATA PREPROCESSING")
+print("="*70)
+
+# Create a copy
+df_processed = df.copy()
+
+# Feature engineering: Create hour feature
+df_processed['Hour'] = (df_processed['Time'] / 3600) % 24
+df_processed['Hour'] = df_processed['Hour'].astype(int)
+
+# Scale Amount feature
+from sklearn.preprocessing import StandardScaler
+scaler = StandardScaler()
+df_processed['Amount_Scaled'] = scaler.fit_transform(df_processed[['Amount']])
+
+# Scale Time feature
+df_processed['Time_Scaled'] = scaler.fit_transform(df_processed[['Time']])
+
+print("? Feature engineering complete:")
+print("   • Created Hour feature")
+print("   • Scaled Amount feature")
+print("   • Scaled Time feature")
+
+# Prepare features and target
+# Use V1-V28 (PCA features) + scaled Amount and Time
+feature_columns = [col for col in df.columns if col.startswith('V')]
+feature_columns += ['Amount_Scaled', 'Time_Scaled']
+
+X = df_processed[feature_columns]
+y = df_processed['Class']
+
+print(f"\n?? Prepared Data:")
+print(f"   • Features (X): {X.shape}")
+print(f"   • Target (y): {y.shape}")
+print(f"   • Feature count: {len(feature_columns)}")
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y
+)
+
+print(f"\n?? Train-Test Split (70-30):")
+print(f"   • Training samples: {len(X_train):,}")
+print(f"   • Testing samples: {len(X_test):,}")
+print(f"   • Training frauds: {y_train.sum():,}")
+print(f"   • Testing frauds: {y_test.sum():,}")
+
+print("\n? Data preprocessing complete!")
+
+?? CELL 6: MODEL 1 - LOGISTIC REGRESSION (BASELINE)
+python# ============================================================================
+# MODEL 1: LOGISTIC REGRESSION (BASELINE)
+# ============================================================================
+
+print("="*70)
+print("?? MODEL 1: LOGISTIC REGRESSION (BASELINE)")
+print("="*70)
+
+print("\n?? Training Logistic Regression...")
+
+# Train model
+lr_model = LogisticRegression(random_state=42, max_iter=1000, class_weight='balanced')
+lr_model.fit(X_train, y_train)
+
+# Predictions
+lr_pred = lr_model.predict(X_test)
+lr_pred_proba = lr_model.predict_proba(X_test)[:, 1]
+
+# Calculate metrics
+lr_accuracy = accuracy_score(y_test, lr_pred)
+lr_precision = precision_score(y_test, lr_pred)
+lr_recall = recall_score(y_test, lr_pred)
+lr_f1 = f1_score(y_test, lr_pred)
+lr_roc_auc = roc_auc_score(y_test, lr_pred_proba)
+
+print(f"\n?? LOGISTIC REGRESSION RESULTS:")
+print(f"   • Accuracy:  {lr_accuracy*100:.2f}%")
+print(f"   • Precision: {lr_precision*100:.2f}%")
+print(f"   • Recall:    {lr_recall*100:.2f}%")
+print(f"   • F1-Score:  {lr_f1*100:.2f}%")
+print(f"   • ROC-AUC:   {lr_roc_auc:.4f}")
+
+# Confusion Matrix
+cm = confusion_matrix(y_test, lr_pred)
+print(f"\n?? Confusion Matrix:")
+print(f"   True Negatives:  {cm[0,0]:,}")
+print(f"   False Positives: {cm[0,1]:,} (Normal predicted as Fraud)")
+print(f"   False Negatives: {cm[1,0]:,} (Fraud predicted as Normal) ??")
+print(f"   True Positives:  {cm[1,1]:,}")
+
+# Detailed classification report
+print(f"\n?? Detailed Classification Report:")
+print(classification_report(y_test, lr_pred, target_names=['Normal', 'Fraud']))
+
+print("? Logistic Regression model trained!")
+
+?? CELL 7: MODEL 2 - RANDOM FOREST
+python# ============================================================================
+# MODEL 2: RANDOM FOREST CLASSIFIER
+# ============================================================================
+
+print("="*70)
+print("?? MODEL 2: RANDOM FOREST CLASSIFIER")
+print("="*70)
+
+print("\n?? Training Random Forest...")
+
+# Train model
+rf_model = RandomForestClassifier(
+    n_estimators=100,
+    max_depth=10,
+    random_state=42,
+    class_weight='balanced',
+    n_jobs=-1
+)
+rf_model.fit(X_train, y_train)
+
+# Predictions
+rf_pred = rf_model.predict(X_test)
+rf_pred_proba = rf_model.predict_proba(X_test)[:, 1]
+
+# Calculate metrics
+rf_accuracy = accuracy_score(y_test, rf_pred)
+rf_precision = precision_score(y_test, rf_pred)
+rf_recall = recall_score(y_test, rf_pred)
+rf_f1 = f1_score(y_test, rf_pred)
+rf_roc_auc = roc_auc_score(y_test, rf_pred_proba)
+
+print(f"\n?? RANDOM FOREST RESULTS:")
+print(f"   • Accuracy:  {rf_accuracy*100:.2f}%")
+print(f"   • Precision: {rf_precision*100:.2f}%")
+print(f"   • Recall:    {rf_recall*100:.2f}%")
+print(f"   • F1-Score:  {rf_f1*100:.2f}%")
+print(f"   • ROC-AUC:   {rf_roc_auc:.4f}")
+
+# Confusion Matrix
+cm_rf = confusion_matrix(y_test, rf_pred)
+print(f"\n?? Confusion Matrix:")
+print(f"   True Negatives:  {cm_rf[0,0]:,}")
+print(f"   False Positives: {cm_rf[0,1]:,}")
+print(f"   False Negatives: {cm_rf[1,0]:,}")
+print(f"   True Positives:  {cm_rf[1,1]:,}")
+
+print("\n? Random Forest model trained!")
+
+?? CELL 8: MODEL 3 - XGBOOST
+python# ============================================================================
+# MODEL 3: XGBOOST CLASSIFIER
+# ============================================================================
+
+print("="*70)
+print("?? MODEL 3: XGBOOST CLASSIFIER")
+print("="*70)
+
+print("\n?? Training XGBoost...")
+
+# Calculate scale_pos_weight for imbalanced data
+scale_pos_weight = (y_train == 0).sum() / (y_train == 1).sum()
+
+# Train model
+xgb_model = xgb.XGBClassifier(
+    n_estimators=100,
+    max_depth=5,
+    learning_rate=0.1,
+    scale_pos_weight=scale_pos_weight,
+    random_state=42,
+    n_jobs=-1
+)
+xgb_model.fit(X_train, y_train)
+
+# Predictions
+xgb_pred = xgb_model.predict(X_test)
+xgb_pred_proba = xgb_model.predict_proba(X_test)[:, 1]
+
+# Calculate metrics
+xgb_accuracy = accuracy_score(y_test, xgb_pred)
+xgb_precision = precision_score(y_test, xgb_pred)
+xgb_recall = recall_score(y_test, xgb_pred)
+xgb_f1 = f1_score(y_test, xgb_pred)
+xgb_roc_auc = roc_auc_score(y_test, xgb_pred_proba)
+
+print(f"\n?? XGBOOST RESULTS:")
+print(f"   • Accuracy:  {xgb_accuracy*100:.2f}%")
+print(f"   • Precision: {xgb_precision*100:.2f}%")
+print(f"   • Recall:    {xgb_recall*100:.2f}%")
+print(f"   • F1-Score:  {xgb_f1*100:.2f}%")
+print(f"   • ROC-AUC:   {xgb_roc_auc:.4f}")
+
+# Confusion Matrix
+cm_xgb = confusion_matrix(y_test, xgb_pred)
+print(f"\n?? Confusion Matrix:")
+print(f"   True Negatives:  {cm_xgb[0,0]:,}")
+print(f"   False Positives: {cm_xgb[0,1]:,}")
+print(f"   False Negatives: {cm_xgb[1,0]:,}")
+print(f"   True Positives:  {cm_xgb[1,1]:,}")
+
+print("\n? XGBoost model trained!")
+
+?? CELL 9: MODEL COMPARISON
+python# ============================================================================
+# MODEL COMPARISON
+# ============================================================================
+
+print("="*70)
+print("?? MODEL COMPARISON")
+print("="*70)
+
+# Create comparison dataframe
+models_comparison = pd.DataFrame({
+    'Model': ['Logistic Regression', 'Random Forest', 'XGBoost'],
+    'Accuracy': [lr_accuracy, rf_accuracy, xgb_accuracy],
+    'Precision': [lr_precision, rf_precision, xgb_precision],
+    'Recall': [lr_recall, rf_recall, xgb_recall],
+    'F1-Score': [lr_f1, rf_f1, xgb_f1],
+    'ROC-AUC': [lr_roc_auc, rf_roc_auc, xgb_roc_auc]
+})
+
+# Round values
+for col in ['Accuracy', 'Precision', 'Recall', 'F1-Score', 'ROC-AUC']:
+    models_comparison[col] = (models_comparison[col] * 100).round(2)
+
+print("\n?? MODEL PERFORMANCE COMPARISON:")
+print(models_comparison.to_string(index=False))
+
+# Find best model
+best_f1_idx = models_comparison['F1-Score'].idxmax()
+best_model_name = models_comparison.loc[best_f1_idx, 'Model']
+best_f1_score = models_comparison.loc[best_f1_idx, 'F1-Score']
+
+print(f"\n?? BEST MODEL (by F1-Score): {best_model_name}")
+print(f"   F1-Score: {best_f1_score:.2f}%")
+
+# Visualize comparison
+fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+fig.suptitle('MODEL PERFORMANCE COMPARISON', fontsize=16, fontweight='bold')
+
+# Metrics comparison
+ax1 = axes[0]
+x = np.arange(len(models_comparison))
+width = 0.15
+metrics = ['Accuracy', 'Precision', 'Recall', 'F1-Score', 'ROC-AUC']
+colors = ['#3498db', '#2ecc71', '#e67e22', '#9b59b6', '#e74c3c']
+
+for i, metric in enumerate(metrics):
+    ax1.bar(x + i*width, models_comparison[metric], width, 
+            label=metric, color=colors[i], edgecolor='black')
+
+ax1.set_xlabel('Models', fontsize=11)
+ax1.set_ylabel('Score (%)', fontsize=11)
+ax1.set_title('All Metrics Comparison', fontsize=13, fontweight='bold')
+ax1.set_xticks(x + width * 2)
+ax1.set_xticklabels(models_comparison['Model'], fontsize=10)
+ax1.legend()
+ax1.grid(True, alpha=0.3, axis='y')
+ax1.set_ylim(0, 105)
+
+# F1-Score focus
+ax2 = axes[1]
+bars = ax2.bar(models_comparison['Model'], models_comparison['F1-Score'], 
+               color=['#3498db', '#2ecc71', '#e67e22'], edgecolor='black')
+ax2.set_ylabel('F1-Score (%)', fontsize=11)
+ax2.set_title('F1-Score Comparison (Most Important for Fraud)', 
+              fontsize=13, fontweight='bold')
+ax2.grid(True, alpha=0.3, axis='y')
+ax2.set_ylim(0, 100)
+
+# Add value labels
+for bar in bars:
+    height = bar.get_height()
+    ax2.text(bar.get_x() + bar.get_width()/2., height,
+             f'{height:.2f}%', ha='center', va='bottom', fontsize=11, fontweight='bold')
+
+plt.tight_layout()
+plt.show()
+
+print("\n? Model comparison complete!")
+
+This is getting long! Should I continue with:
+A. Confusion Matrix Visualization (CELL 10)
+B. ROC Curve Comparison (CELL 11)
+C. Feature Importance Analysis (CELL 12)
+D. Business Impact Calculation (CELL 13)
+E. Save Models & Summary (CELL 14)
+OR give you ALL remaining cells at once?
+Reply:
+
+"Continue step by step" (I'll give you one cell at a time)
+"Give me all remaining cells!" (I'll give you complete code)
+"I'm ready to run what we have!" (Test current code first)
+
+What's your choice? ??
